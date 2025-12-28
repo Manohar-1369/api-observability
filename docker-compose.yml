@@ -1,0 +1,33 @@
+services:
+  backend:
+    build: ./backend
+    expose:
+      - "3000"
+
+  nginx:
+    image: nginx:latest
+    ports:
+      - "8080:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/log_format.conf:/etc/nginx/log_format.conf:ro
+      - ./logs:/var/log/nginx
+    depends_on:
+      - backend
+
+  mongo:
+    image: mongo:6
+    ports:
+      - "27017:27017"
+
+  log-ingestor:
+    build: ./log-ingestor
+    volumes:
+      - ./logs:/logs
+    depends_on:
+      - mongo
+
+  analytics:
+    build: ./analytics
+    depends_on:
+      - mongo
